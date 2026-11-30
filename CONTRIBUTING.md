@@ -4,7 +4,7 @@
 
 ## 开发与验证
 
-使用 MoonBit 0.10.16+。Node.js 宿主工具要求 20+，独立检查脚本使用 Python 3.10+ 标准库。
+使用 MoonBit 1.0.0-rc1+（CI 固定 `1.0.0-rc1+3c0520448`）。Node.js 宿主工具要求 20+，独立检查脚本使用 Python 3.10+ 标准库。
 
 ```sh
 moon update
@@ -20,7 +20,7 @@ python scripts/verify.py --profile full --targets js wasm wasm-gc native
 
 SoundTouch 对照需显式提供已有可执行程序：`python scripts/verify.py --profile full --targets js --soundstretch soundstretch`。未指定时该项明确跳过，不能声称已对照。Windows Native 需要 MSVC 开发环境；没有本地 C 编译器时选择 JS/Wasm/Wasm GC，再查看 CI 的 Native 结果，不能将未执行项记为通过。
 
-发布后执行 `python scripts/verify.py --profile release --version 0.3.0 --targets js wasm wasm-gc native`（替换为实际发布版本）。它为本次运行创建新消费者目录，从公开注册表安装并验证，不接受本地路径替代公开包，也不会自动发布。发布检查依赖已有工具链和网络。
+发布后执行 `python scripts/verify.py --profile release --version 0.3.1 --targets js wasm wasm-gc native`（替换为实际发布版本）。它为本次运行创建新消费者目录，从公开注册表安装并验证，不接受本地路径替代公开包，也不会自动发布。发布检查依赖已有工具链和网络。
 
 ## 变更要求
 

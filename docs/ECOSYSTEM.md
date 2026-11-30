@@ -102,7 +102,7 @@ SoundTouch report pairs both implementations on identical inputs and controls.
 These are reproducible integration/verification improvements, not evidence of
 third-party adoption or superior listening quality.
 
-The SoundTouch CLI accepts a broader parameter range than MoonStretch 0.3.0.
+The SoundTouch CLI accepts a broader parameter range than MoonStretch 0.3.x.
 MoonStretch must publish its own supported ranges instead of claiming all
 SoundTouch settings or sample formats are compatible. Its API is MoonBit-native;
 it does not promise SoundTouch binary/API compatibility, identical output samples,

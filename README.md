@@ -27,10 +27,10 @@ MoonBit 生态已有 MoonMel 的离线 `time_stretch`、`pitch_shift` 和节拍�
 
 ## 安装
 
-使用 MoonBit **0.10.16 或更高版本**。CI 固定编译器和 core 为 `0.10.16+b1a0e846e`。Node.js 宿主工具需要 Node.js 20+，无 npm 第三方依赖。
+使用 MoonBit **1.0.0-rc1 或更高版本**（`moonc >= 1.0.0-rc1`）。CI 固定编译器和 core 为 `1.0.0-rc1+3c0520448`。Node.js 宿主工具需要 Node.js 20+，无 npm 第三方依赖。
 
 ```sh
-moon add Ridge-Lab/moonstretch@0.3.0
+moon add Ridge-Lab/moonstretch@0.3.1
 ```
 
 调用项目的 `moon.pkg`：
@@ -107,6 +107,17 @@ moon run --target wasm-gc examples/player
 moon run --target wasm-gc examples/practice
 ```
 
+三个示例的预期输出：
+
+```text
+MoonStretch: 16000 input frames -> 21333 output frames
+0.75x tempo, +3 semitones, 16000 Hz mono PCM
+
+Live decoder/player pipeline: 32000 input frames, 37646 consumed frames
+
+Estimated 119.81781965913288 BPM (periodicity 0.9592949087489936); target 90 BPM; 85204 output frames
+```
+
 三个示例也支持 `--target js`、`wasm` 和 `native`。Windows Native 需要 MSVC 开发环境；JS/Wasm 示例不需要 C 编译器。
 
 ```sh
@@ -124,7 +135,7 @@ python scripts/verify.py --profile full --targets js wasm wasm-gc
 # 若已安装 SoundTouch：完整运行并要求外部对照成功
 python scripts/verify.py --profile full --targets js --soundstretch soundstretch
 # 发布后从注册表安装；不使用工作区替代公开包
-python scripts/verify.py --profile release --version 0.3.0 --targets js wasm wasm-gc
+python scripts/verify.py --profile release --version 0.3.1 --targets js wasm wasm-gc
 ```
 
 CI 和本地共用此入口，Linux 覆盖四后端，Windows 覆盖 JS/native。每次运行在 `work/verification/` 下创建独立目录，保留源码指纹、工具链、每项命令、日志、数值报告及其哈希；失败返回非零，依赖失败明确跳过，运行中源码变化会使结果失效。未执行的 SoundTouch 对照不会标为通过。

@@ -26,10 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: hustcer/setup-moonbit@v1.22
+      - uses: hustcer/setup-moonbit@v1.26
         with:
-          version: "0.10.16+b1a0e846e"
-          core-version: "0.10.16+b1a0e846e"
+          version: "1.0.0-rc1+3c0520448"
+          core-version: "1.0.0-rc1+3c0520448"
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
         with:
@@ -41,6 +41,10 @@ jobs:
           sudo apt-get install --no-install-recommends -y soundstretch
           dpkg-query -W soundstretch libsoundtouch1
       - run: moon update
+      - name: Verify generated public interfaces
+        run: |
+          moon info --target all
+          git diff --exit-code -- '*.mbti'
       - name: Full Linux verification with independent reference
         if: runner.os == 'Linux'
         run: python scripts/verify.py --profile full --targets js wasm wasm-gc native --soundstretch soundstretch
@@ -68,10 +72,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: hustcer/setup-moonbit@v1.22
+      - uses: hustcer/setup-moonbit@v1.26
         with:
-          version: "0.10.16+b1a0e846e"
-          core-version: "0.10.16+b1a0e846e"
+          version: "1.0.0-rc1+3c0520448"
+          core-version: "1.0.0-rc1+3c0520448"
       - run: python scripts/verify.py --profile release --version "${GITHUB_REF_NAME#v}" --targets js wasm wasm-gc native
       - uses: actions/upload-artifact@v4
         if: always()

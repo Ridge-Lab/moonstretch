@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+- Upgrade toolchain compatibility and CI/Pages workflows to MoonBit `1.0.0-rc1` (`1.0.0-rc1+3c0520448`, `hustcer/setup-moonbit@v1.26`).
+- Migrate `Quality` to `#derive(Debug, Eq)`, migrate JS host exports from deprecated `link.js.exports` to `pkgtype(kind: "foreign_library")` with `#export_name(...)`, update the `bridge` JS FFI PCM boundary to `FixedArray[Double]` for MoonBit `1.0.0-rc1`, refresh generated `.mbti` interfaces, and enforce `.mbti` cleanliness in CI.
+- Sync `licenses/moonbit-core-NOTICE` with the `1.0.0-rc1` MoonBit core notice.
+- Add cross-backend MoonBit unit tests in `bridge/bridge_test.mbt` covering JSON protocol, fixed/live FIFO, PCM/WAV adapters, and BPM entry points.
+- The audio DSP algorithms and public API contracts are unchanged from 0.3.0.
+
 ## 0.3.0
 
 - Add an incremental file-to-file WAV CLI path with fixed-control FIFO, bounded block reads, immediate output consumption, exact duration and cleanup after failure. Reuse the MoonBit WAV codec instead of implementing a second sample codec in JavaScript.

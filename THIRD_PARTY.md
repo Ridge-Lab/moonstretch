@@ -8,7 +8,7 @@ MoonMel 的接口及源码仅用于核查生态已有能力，未移植其 phase
 
 | 项目 | 来源与版本 | 许可证 | 使用方式 |
 | --- | --- | --- | --- |
-| MoonBit core | [moonbitlang/core](https://github.com/moonbitlang/core)，CI 与 `0.10.16+b1a0e846e` 工具链匹配 | Apache-2.0 | 数组、数值运算、JSON 等标准库 |
+| MoonBit core | [moonbitlang/core](https://github.com/moonbitlang/core)，CI 与 `1.0.0-rc1+3c0520448` 工具链匹配 | Apache-2.0 | 数组、数值运算、JSON 等标准库 |
 | MoonWavKit | [Ridge-Lab/MoonWavKit](https://github.com/Ridge-Lab/MoonWavKit)，Mooncakes `Ridge-Lab/moonwavkit@0.1.3` | MIT | `wav` 适配包的解析、PCM 解码和 24-bit WAV 编码 |
 
 MoonWavKit 通过包管理器导入，没有将其历史源码换名放入本项目。其既有解析及分析功能不计作 MoonStretch 的新 DSP 实现。核心 `types`、`stretch`、`rate` 以及组合流不调用 WAV 容器处理。
