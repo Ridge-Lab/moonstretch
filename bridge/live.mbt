@@ -34,30 +34,34 @@ fn host_format(sample_rate : Int32, channels : Int32) -> Unit {
 }
 
 ///|
+#export_name("transform_pcm_quality")
 pub fn transform_pcm_quality(
-  samples : Array[Double],
+  samples : FixedArray[Double],
   sample_rate : Int32,
   channels : Int32,
   tempo : Double,
   pitch : Double,
   rate : Double,
   quality : String,
-) -> Array[Double] {
+) -> FixedArray[Double] {
   host_format(sample_rate, channels)
-  @moonstretch.process(
-    samples,
-    sample_rate,
-    channels,
-    tempo~,
-    pitch_semitones=pitch,
-    rate~,
-    quality=quality_named(quality),
-  ) catch {
-    error => fail(explain(error))
-  }
+  to_host_pcm(
+    @moonstretch.process(
+      from_host_pcm(samples),
+      sample_rate,
+      channels,
+      tempo~,
+      pitch_semitones=pitch,
+      rate~,
+      quality=quality_named(quality),
+    ) catch {
+      error => fail(explain(error))
+    },
+  )
 }
 
 ///|
+#export_name("live_create")
 pub fn live_create(
   sample_rate : Int32,
   channels : Int32,
@@ -81,6 +85,7 @@ pub fn live_create(
 
 ///|
 /// Fixed-control FIFO for file pipelines requiring the exact target duration.
+#export_name("fixed_create")
 pub fn fixed_create(
   sample_rate : Int32,
   channels : Int32,
@@ -104,27 +109,32 @@ pub fn fixed_create(
 }
 
 ///|
+#export_name("live_put")
 pub fn live_put(
   processor : @moonstretch.Processor,
-  samples : Array[Double],
+  samples : FixedArray[Double],
 ) -> Unit {
-  processor.put_samples(samples) catch {
+  processor.put_samples(from_host_pcm(samples)) catch {
     error => fail(explain(error))
   }
 }
 
 ///|
+#export_name("live_read")
 pub fn live_read(
   processor : @moonstretch.Processor,
   frames : Int32,
-) -> Array[Double] {
+) -> FixedArray[Double] {
   host_integer(frames, "frames", 0, 2147483647)
-  processor.receive_samples(frames) catch {
-    error => fail(explain(error))
-  }
+  to_host_pcm(
+    processor.receive_samples(frames) catch {
+      error => fail(explain(error))
+    },
+  )
 }
 
 ///|
+#export_name("live_set_controls")
 pub fn live_set_controls(
   processor : @moonstretch.Processor,
   tempo : Double,
@@ -137,6 +147,7 @@ pub fn live_set_controls(
 }
 
 ///|
+#export_name("live_finish")
 pub fn live_finish(processor : @moonstretch.Processor) -> Unit {
   processor.finish() catch {
     error => fail(explain(error))
@@ -144,11 +155,13 @@ pub fn live_finish(processor : @moonstretch.Processor) -> Unit {
 }
 
 ///|
+#export_name("live_clear")
 pub fn live_clear(processor : @moonstretch.Processor) -> Unit {
   processor.clear()
 }
 
 ///|
+#export_name("live_stats")
 pub fn live_stats(processor : @moonstretch.Processor) -> String {
   let (tempo, pitch, rate) = processor.controls()
   let result : Json = {
@@ -165,8 +178,9 @@ pub fn live_stats(processor : @moonstretch.Processor) -> String {
 }
 
 ///|
+#export_name("analyze_bpm")
 pub fn analyze_bpm(
-  samples : Array[Double],
+  samples : FixedArray[Double],
   sample_rate : Int32,
   channels : Int32,
   min_bpm : Double,
@@ -174,7 +188,14 @@ pub fn analyze_bpm(
 ) -> String {
   host_format(sample_rate, channels)
   try {
-    match @bpm.analyze(samples, sample_rate, channels, min_bpm~, max_bpm~) {
+    match
+      @bpm.analyze(
+        from_host_pcm(samples),
+        sample_rate,
+        channels,
+        min_bpm~,
+        max_bpm~,
+      ) {
       None => "null"
       Some(estimate) =>
         (
@@ -190,6 +211,7 @@ pub fn analyze_bpm(
 }
 
 ///|
+#export_name("wav_decode")
 pub fn wav_decode(input : Bytes) -> @wav.Audio {
   @wav.decode(input) catch {
     error => fail(explain(error))
@@ -197,16 +219,19 @@ pub fn wav_decode(input : Bytes) -> @wav.Audio {
 }
 
 ///|
-pub fn wav_samples(audio : @wav.Audio) -> Array[Double] {
-  audio.samples
+#export_name("wav_samples")
+pub fn wav_samples(audio : @wav.Audio) -> FixedArray[Double] {
+  to_host_pcm(audio.samples)
 }
 
 ///|
+#export_name("wav_sample_rate")
 pub fn wav_sample_rate(audio : @wav.Audio) -> Int32 {
   audio.sample_rate
 }
 
 ///|
+#export_name("wav_channels")
 pub fn wav_channels(audio : @wav.Audio) -> Int32 {
   audio.channels
 }

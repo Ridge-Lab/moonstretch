@@ -1,11 +1,12 @@
 ///|
 /// WSOLA window/search profiles. Speech reduces lookahead; Music uses longer
 /// overlap and a denser alignment search. These are tradeoffs, not quality scores.
+#derive(Debug, Eq)
 pub(all) enum Quality {
   Speech
   Balanced
   Music
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend Quality with Eq::{equal, not_equal}

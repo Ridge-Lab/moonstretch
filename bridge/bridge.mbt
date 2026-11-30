@@ -30,6 +30,7 @@ fn integer(
 
 ///|
 /// JSON test/host interface; the DSP runs in MoonBit, hosts only move data.
+#export_name("run")
 pub fn run(request : String) -> String {
   try {
     let obj = match @json.parse(request) {
@@ -93,30 +94,44 @@ pub fn run(request : String) -> String {
 }
 
 ///|
+fn from_host_pcm(samples : FixedArray[Double]) -> Array[Double] {
+  Array::makei(samples.length(), i => samples[i])
+}
+
+///|
+fn to_host_pcm(samples : Array[Double]) -> FixedArray[Double] {
+  FixedArray::from_array(samples)
+}
+
+///|
 /// Browser PCM bridge: returns interleaved PCM. Host UI supplies decoded PCM.
+#export_name("transform_pcm")
 pub fn transform_pcm(
-  samples : Array[Double],
+  samples : FixedArray[Double],
   sample_rate : Int32,
   channels : Int32,
   tempo : Double,
   pitch_semitones : Double,
   rate : Double,
-) -> Array[Double] {
+) -> FixedArray[Double] {
   host_format(sample_rate, channels)
-  @moonstretch.process(
-    samples,
-    sample_rate,
-    channels,
-    tempo~,
-    pitch_semitones~,
-    rate~,
-  ) catch {
-    error => fail(explain(error))
-  }
+  to_host_pcm(
+    @moonstretch.process(
+      from_host_pcm(samples),
+      sample_rate,
+      channels,
+      tempo~,
+      pitch_semitones~,
+      rate~,
+    ) catch {
+      error => fail(explain(error))
+    },
+  )
 }
 
 ///|
 /// WAV host bridge; decoding and encoding are provided by MoonWavKit.
+#export_name("transform_wav")
 pub fn transform_wav(
   input : Bytes,
   tempo : Double,
@@ -130,13 +145,14 @@ pub fn transform_wav(
 
 ///|
 /// File export delegates to the existing WAV codec.
+#export_name("encode_wav")
 pub fn encode_wav(
-  samples : Array[Double],
+  samples : FixedArray[Double],
   sample_rate : Int32,
   channels : Int32,
 ) -> Bytes {
   host_format(sample_rate, channels)
-  @wav.encode(samples, sample_rate, channels) catch {
+  @wav.encode(from_host_pcm(samples), sample_rate, channels) catch {
     error => fail(explain(error))
   }
 }
